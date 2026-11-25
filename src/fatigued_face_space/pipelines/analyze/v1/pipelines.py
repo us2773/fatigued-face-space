@@ -1,5 +1,7 @@
 from kedro.pipeline import Node, Pipeline
 
+from fatigued_face_space.nodes.features_filter.v1.nodes import filter_selected_features
+
 from fatigued_face_space.nodes.openface.v1.nodes import (
     select_oldest_movie,
     get_openface_from_csv_timeseries
@@ -83,5 +85,11 @@ def one_movie_report(**kwargs) -> Pipeline:
                 inputs=["trend_mean_feature","trend_var_feature", "peak_freq_feature"],
                 outputs="integrated_feature",
                 name="get_integrated_feature"
-            )
+            ),
+            Node(
+                func=filter_selected_features,
+                inputs="integrated_feature",
+                outputs="filtered_integrated_feature",
+                name="filter_selected_features",
+            ),
         ])

@@ -75,6 +75,53 @@ while the actual type remains visible. Missing values, mismatches, and parameter
 without checkable annotations cause a nonzero exit code. Runtime `kedro run
 --params` overrides are not included.
 
+## 選定特徴量のYAML出力と手動採用
+
+`feature_select`（`ext_select`を含む）と、そのv2は最後に
+`create_selected_features_map`を実行し、次の場所へ版付きYAMLを保存します。
+
+```text
+data/08_fatigue_direction_matches/selected_features_map.yaml/<version>/selected_features_map.yaml
+```
+
+`languid`・`tense`のどちらかに`up-match`または`down-match`があれば採用します。
+同方向なら`up`または`down`、逆方向なら`change`とし、その他の判定は無視します。
+`change`は「疲労時に変化するが、上昇・低下の両方があり得る」を表します。
+特徴量数は固定せず、実験結果から決まります。
+
+```yaml
+selected_features:
+  - id: AU02_trend_mean
+    label: AU02 トレンド平均
+    tired_dir: up
+```
+
+既存の方向一致CSVから、このNodeだけを実行することもできます。
+`--load-version`で採用候補となるCSVの版を明示します。
+
+```console
+kedro run --env=<experiment> --pipeline=feature_select --nodes=create_selected_features_map --load-version=fatigue_direction_matches:<version>
+```
+
+採用するYAMLを確認し、**利用者が手動で**次のファイルへコピーしてください。
+実験Pipelineからこのファイルを自動更新することはありません。
+
+```text
+src/fatigued_face_space/nodes/features_filter/v1/selected_features_map.yaml
+```
+
+`analyze`末尾の`filter_selected_features`は、この固定ファイルだけを読み、
+YAMLの順序で`integrated_feature`の列を抽出します。値と動画のインデックス、
+欠損値は維持し、`tired_dir`による値の反転・変換はしません。
+出力は`filtered_integrated_feature`で、
+`data/04_feature/filtered_integrated_feature.parquet/<version>/filtered_integrated_feature.parquet`
+に保存します。固定YAMLが未配置・空、ID重複、不正な方向、対象列の不足は
+エラーとして通知します。JSONへの変換はこのNodeには含めません。
+
+固定YAMLはPythonパッケージにも含めます。Compose環境ではソースと一緒に
+イメージへ組み込まれるため、手動配置・変更後は`fatigue-analysis-kit`直下で
+`docker compose build kedro`を実行してください。
+
 ## How to test your Kedro project
 
 Have a look at the file `tests/test_run.py` for instructions on how to write your tests. You can run your tests as follows:

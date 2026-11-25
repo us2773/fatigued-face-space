@@ -114,6 +114,26 @@ fatigue_direction_matches:
   type: pandas.CSVDataset
   filepath: data/08_fatigue_direction_matches/fatigue_direction_matches.csv
   versioned: true
+  load_args:
+    index_col: 0
   save_args:
     index: true
     lineterminator: "\n"
+
+selected_features_map:
+  type: yaml.YAMLDataset
+  filepath: data/08_fatigue_direction_matches/selected_features_map.yaml
+  versioned: true
+  fs_args:
+    open_args_load:
+      encoding: utf-8
+    open_args_save:
+      encoding: utf-8
+  save_args:
+    allow_unicode: true
+    sort_keys: false
+
+filtered_integrated_feature:
+  type: pandas.ParquetDataset
+  filepath: data/04_feature/filtered_integrated_feature.parquet
+  versioned: true

@@ -46,6 +46,9 @@ version = {attr = "fatigued_face_space.__version__"}
 where = ["src"]
 namespaces = false
 
+[tool.setuptools.package-data]
+"fatigued_face_space.nodes.features_filter.v1" = ["*.yaml"]
+
 [tool.kedro]
 package_name = "fatigued_face_space"
 project_name = "fatigued-face-space"

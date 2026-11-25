@@ -93,7 +93,7 @@ def test_pipeline_with_synthetic_data(tmp_path, persist, threshold):
             },
         }
     )
-    pipeline = create_feature_select()
+    pipeline = create_feature_select().to_nodes("summarize_fatigue_direction_matches")
     if persist:
         root = Path(__file__).resolve().parents[3]
         config = yaml.safe_load(

@@ -5,6 +5,7 @@ from fatigued_face_space.nodes.feature_select.v1.nodes import (
     get_fatigue_features_tables,
     summarize_fatigue_direction_matches,
 )
+from fatigued_face_space.nodes.feature_select.v2.nodes import create_selected_features_map
 
 
 # 被験者間での変化方向を集計するPipelineを構築
@@ -51,6 +52,12 @@ def create_feature_select(**kwargs) -> Pipeline:
                 ],
                 outputs="fatigue_direction_matches",
                 name="summarize_fatigue_direction_matches",
+            ),
+            Node(
+                func=create_selected_features_map,
+                inputs="fatigue_direction_matches",
+                outputs="selected_features_map",
+                name="create_selected_features_map",
             ),
         ]
     )
