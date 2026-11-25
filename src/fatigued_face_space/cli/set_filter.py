@@ -25,7 +25,7 @@ def load_candidate(project_path: Path, env: str) -> tuple[dict, str]:
 def adopt_filter(project_path: Path, env: str) -> None:
     """Validate before prompting, and replace the checkout file atomically."""
     target = project_path / "src/fatigued_face_space/common/selected_features_map.yaml"
-    if not target.parent.is_dir():
+    if not target.parent.is_dir() or not (project_path / ".git").exists():
         raise click.ClickException("Run set filter from the ffspace source checkout")
     try:
         config, source = load_candidate(project_path, env)
