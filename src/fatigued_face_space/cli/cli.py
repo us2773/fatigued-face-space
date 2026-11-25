@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import click
 
+from .set_filter import adopt_filter
+
 from fatigued_face_space.experiment import check_experiment
 from fatigued_face_space.parameter_inspection import (
     ParameterInspectionError,
@@ -16,6 +18,19 @@ from fatigued_face_space.parameter_inspection import (
 @click.group(name="kedro")
 def cli() -> None:
     """Commands for this Kedro project."""
+
+
+@cli.group(name="set")
+def set_config() -> None:
+    """Adopt settings explicitly into this source checkout."""
+
+
+@set_config.command(name="filter")
+@click.option("--env", required=True, help="Experiment configuration environment.")
+@click.pass_obj
+def set_filter(metadata, env: str) -> None:
+    """Adopt the latest saved selected_features_map after confirmation."""
+    adopt_filter(metadata.project_path, env)
 
 
 # 実験設定の確認結果を表示

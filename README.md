@@ -103,12 +103,25 @@ selected_features:
 kedro run --env=<experiment> --pipeline=feature_select --nodes=create_selected_features_map --load-version=fatigue_direction_matches:<version>
 ```
 
-採用するYAMLを確認し、**利用者が手動で**次のファイルへコピーしてください。
+採用済みYAMLは、フィルターとJSON生成が共用する次の1ファイルです。
 実験Pipelineからこのファイルを自動更新することはありません。
 
 ```text
-src/fatigued_face_space/nodes/features_filter/v1/selected_features_map.yaml
+src/fatigued_face_space/common/selected_features_map.yaml
 ```
+
+ffspaceのソースチェックアウトで次を実行すると、指定環境のCatalogから
+最新の保存済み選定YAMLを読み、検証後に版・特徴量数・上書き先を表示します。
+確認に`y`を入力した場合だけ採用済みファイルを上書きします（既定はキャンセル）。
+履歴は実験出力側に残ります。実験を再実行するだけでは採用版は変わりません。
+
+```console
+kedro set filter --env=<experiment>
+```
+
+このコマンドはリポジトリ内のソースファイルを変更します。Docker内で使う場合も
+ソースチェックアウトと実験dataをマウントした開発環境で実行してください。
+通常の使い捨てKedroコンテナ内にインストールされたファイルを変更する用途ではありません。
 
 `analyze`末尾の`filter_selected_features`は、この固定ファイルだけを読み、
 YAMLの順序で`integrated_feature`の列を抽出します。値と動画のインデックス、
