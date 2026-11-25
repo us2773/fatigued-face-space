@@ -137,3 +137,12 @@ filtered_integrated_feature:
   type: pandas.ParquetDataset
   filepath: data/04_feature/filtered_integrated_feature.parquet
   versioned: true
+
+json_response:
+  type: json.JSONDataset
+  filepath: data/09_json_response/response.json
+  versioned: true
+  save_args:
+    ensure_ascii: false
+    allow_nan: false
+    indent: 2

@@ -1,3 +1,10 @@
+# JSON生成時だけ指定する呼び出し情報（特徴量の算出条件ではない）
+json_response:
+  analysis_id: null
+  expected_movie_name: null
+  analysis_version: null
+  parameter_set_id: null
+
 # execute_openface関連
 openface: 
   input_dir: data/01_raw/movie

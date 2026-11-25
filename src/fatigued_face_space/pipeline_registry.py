@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from kedro.pipeline import Pipeline
 
+from fatigued_face_space.pipelines.json_response.v1.pipelines import create_json_response_pipeline
+
 from fatigued_face_space.pipelines.external_csv.v1.pipelines import import_external_csv
 from fatigued_face_space.pipelines.feature_report.v1.pipelines import create_features_report
 from fatigued_face_space.pipelines.feature_report.v2.pipelines import create_features_report_v2
@@ -40,4 +42,5 @@ def register_pipelines() -> dict[str, Pipeline]:
         "daily": daily_feature_report(),
         "analyze" : one_movie_report(),
         "select_movie": movie_selection(),
+        "json_response": create_json_response_pipeline(),
     }

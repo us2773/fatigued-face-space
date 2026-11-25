@@ -135,6 +135,26 @@ YAMLの順序で`integrated_feature`の列を抽出します。値と動画の�
 イメージへ組み込まれるため、手動配置・変更後は`fatigue-analysis-kit`直下で
 `docker compose build kedro`を実行してください。
 
+## JSONレスポンスだけを生成する
+
+`json_response`は`analyze`から独立したPipelineです。保存済みの
+`filtered_integrated_feature`を読み、共通の採用済みYAMLからラベルを付けます。
+必ず分析時のParquetの版を指定してください。
+
+```console
+kedro run --env=<experiment> --pipeline=json_response --load-versions=filtered_integrated_feature:<version> --params='json_response.analysis_id:request-001,json_response.expected_movie_name:movie.mp4'
+```
+
+IDはJSON生成Nodeにだけ渡します。入力が1動画だけであることと、Parquetから復元した
+インデックスが期待した動画のstemと一致することを確認してからIDを付けます。
+出力は`data/09_json_response/response.json/<version>/response.json`です。
+`describe`・`summary.message`・`summary.advise`は当面nullです。
+欠損・非数値・非有限値はnullと特徴量別エラーにし、0には置き換えません。
+一部のみ有効ならpartial、全件無効ならfailedとして診断情報を残します。
+分析全体が途中停止してこのNodeに到達できない場合のエラー応答はAPIが生成します。
+`analysis_version`・`parameter_set_id`は`json_response`パラメータで指定でき、
+未指定時はnullです。API接続時にはサーバ側の実際の版・設定IDを渡します。
+
 ## How to test your Kedro project
 
 Have a look at the file `tests/test_run.py` for instructions on how to write your tests. You can run your tests as follows:
