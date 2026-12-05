@@ -1,5 +1,6 @@
 """The single manually adopted feature map shared by analysis and presentation."""
 
+import os
 from pathlib import Path
 
 import yaml
@@ -30,7 +31,7 @@ def validate_selected_features(config: object) -> list[dict[str, str]]:
 
 
 def load_selected_features(path: Path | None = None) -> list[dict[str, str]]:
-    path = path or SELECTED_FEATURES_PATH
+    path = path or Path(os.environ.get("FF_SELECTED_FEATURES_MAP", SELECTED_FEATURES_PATH))
     if not path.is_file():
         raise FileNotFoundError(f"Place the adopted selected_features_map.yaml at {path}")
     with path.open(encoding="utf-8") as stream:

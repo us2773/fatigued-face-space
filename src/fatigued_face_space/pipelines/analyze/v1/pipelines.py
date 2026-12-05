@@ -8,7 +8,7 @@ from fatigued_face_space.nodes.openface.v1.nodes import (
     )
 from fatigued_face_space.nodes.cleansing.v1.nodes import get_cleansed_openface_timeseries
 
-from fatigued_face_space.nodes.features_integrate.v1.nodes import get_features_table, get_integrated_feature
+from fatigued_face_space.nodes.features_integrate.v1.nodes import get_integrated_feature
 from fatigued_face_space.nodes.peak.v4.nodes import get_peak_timeseries_madnormalize
 from fatigued_face_space.nodes.peak.v2.nodes import get_peak_freq_feature
 from fatigued_face_space.nodes.trend.v2.nodes import (
@@ -32,7 +32,7 @@ def movie_selection(**kwargs) -> Pipeline:
         ]
     )
     
-def one_movie_report(**kwargs) -> Pipeline:
+def extract_all_features(**kwargs) -> Pipeline:
     return Pipeline(
         [
             Node(
@@ -86,6 +86,13 @@ def one_movie_report(**kwargs) -> Pipeline:
                 outputs="integrated_feature",
                 name="get_integrated_feature"
             ),
+        ]
+    )
+
+
+def one_movie_report(**kwargs) -> Pipeline:
+    return extract_all_features() + Pipeline(
+        [
             Node(
                 func=filter_selected_features,
                 inputs="integrated_feature",
