@@ -1,4 +1,4 @@
-"""Explicitly adopt the latest experiment map into the source checkout."""
+"""Explicitly export the latest experiment map to a chosen destination."""
 
 import os
 import tempfile
@@ -22,11 +22,11 @@ def load_candidate(project_path: Path, env: str) -> tuple[dict, str]:
     return config, f"{source} (version: {version})"
 
 
-def adopt_filter(project_path: Path, env: str) -> None:
-    """Validate before prompting, and replace the checkout file atomically."""
-    target = project_path / "src/fatigued_face_space/common/selected_features_map.yaml"
-    if not target.parent.is_dir() or not (project_path / ".git").exists():
-        raise click.ClickException("Run set filter from the ffspace source checkout")
+def adopt_filter(project_path: Path, env: str, target: Path) -> None:
+    """Validate before prompting, and replace the chosen file atomically."""
+    target = target.expanduser().resolve()
+    if not target.parent.is_dir():
+        raise click.ClickException("Destination directory does not exist")
     try:
         config, source = load_candidate(project_path, env)
         selected = validate_selected_features(config)
@@ -51,4 +51,4 @@ def adopt_filter(project_path: Path, env: str) -> None:
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
-    click.echo("Adopted. Rebuild the Kedro image before using this map in Docker.")
+    click.echo("Adopted.")

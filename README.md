@@ -103,57 +103,16 @@ selected_features:
 kedro run --env=<experiment> --pipeline=feature_select --nodes=create_selected_features_map --load-version=fatigue_direction_matches:<version>
 ```
 
-採用済みYAMLは、フィルターとJSON生成が共用する次の1ファイルです。
-実験Pipelineからこのファイルを自動更新することはありません。
-
-```text
-src/fatigued_face_space/common/selected_features_map.yaml
-```
-
-ffspaceのソースチェックアウトで次を実行すると、指定環境のCatalogから
-最新の保存済み選定YAMLを読み、検証後に版・特徴量数・上書き先を表示します。
-確認に`y`を入力した場合だけ採用済みファイルを上書きします（既定はキャンセル）。
-履歴は実験出力側に残ります。実験を再実行するだけでは採用版は変わりません。
+採用先は実験プロジェクトの外部に明示します。実験環境で次を実行し、出力先と件数を確認して承認してください。
 
 ```console
-kedro set filter --env=<experiment>
+kedro set filter --env=<experiment> --output=<destination>/selected_features_map.yaml
 ```
 
-このコマンドはリポジトリ内のソースファイルを変更します。Docker内で使う場合も
-ソースチェックアウトと実験dataをマウントした開発環境で実行してください。
-通常の使い捨てKedroコンテナ内にインストールされたファイルを変更する用途ではありません。
-
-`analyze`末尾の`filter_selected_features`は、この固定ファイルだけを読み、
-YAMLの順序で`integrated_feature`の列を抽出します。値と動画のインデックス、
-欠損値は維持し、`tired_dir`による値の反転・変換はしません。
-出力は`filtered_integrated_feature`で、
-`data/04_feature/filtered_integrated_feature.parquet/<version>/filtered_integrated_feature.parquet`
-に保存します。固定YAMLが未配置・空、ID重複、不正な方向、対象列の不足は
-エラーとして通知します。JSONへの変換はこのNodeには含めません。
-
-固定YAMLはPythonパッケージにも含めます。Compose環境ではソースと一緒に
-イメージへ組み込まれるため、手動配置・変更後は`fatigue-analysis-kit`直下で
-`docker compose build kedro`を実行してください。
-
-## JSONレスポンスだけを生成する
-
-`json_response`は`analyze`から独立したPipelineです。保存済みの
-`filtered_integrated_feature`を読み、共通の採用済みYAMLからラベルを付けます。
-必ず分析時のParquetの版を指定してください。
-
-```console
-kedro run --env=<experiment> --pipeline=json_response --load-versions=filtered_integrated_feature:<version> --params='json_response.analysis_id:request-001,json_response.expected_movie_name:movie.mp4'
-```
-
-IDはJSON生成Nodeにだけ渡します。入力が1動画だけであることと、Parquetから復元した
-インデックスが期待した動画のstemと一致することを確認してからIDを付けます。
-出力は`data/09_json_response/response.json/<version>/response.json`です。
-`describe`・`summary.message`・`summary.advise`は当面nullです。
-欠損・非数値・非有限値はnullと特徴量別エラーにし、0には置き換えません。
-一部のみ有効ならpartial、全件無効ならfailedとして診断情報を残します。
-分析全体が途中停止してこのNodeに到達できない場合のエラー応答はAPIが生成します。
-`analysis_version`・`parameter_set_id`は`json_response`パラメータで指定でき、
-未指定時はnullです。API接続時にはサーバ側の実際の版・設定IDを渡します。
+出力先のディレクトリは事前に作成してください。fatigue-analysis-kit で利用する場合は、
+`api/config/selected_features_map.yaml` を出力先として指定します。このファイルは Git に含めません。
+システムは `extract_all_features` で算出し、選定・レスポンス生成は API 側で行います。
+従来の `analyze` および `json_response` はシステムでは使用しません。
 
 ## How to test your Kedro project
 

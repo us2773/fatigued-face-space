@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import click
+from pathlib import Path
 
 from .set_filter import adopt_filter
 
@@ -27,10 +28,11 @@ def set_config() -> None:
 
 @set_config.command(name="filter")
 @click.option("--env", required=True, help="Experiment configuration environment.")
+@click.option("--output", required=True, type=click.Path(path_type=Path), help="Destination YAML path.")
 @click.pass_obj
-def set_filter(metadata, env: str) -> None:
+def set_filter(metadata, env: str, output: Path) -> None:
     """Adopt the latest saved selected_features_map after confirmation."""
-    adopt_filter(metadata.project_path, env)
+    adopt_filter(metadata.project_path, env, output)
 
 
 # 実験設定の確認結果を表示

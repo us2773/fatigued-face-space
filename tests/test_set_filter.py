@@ -17,7 +17,7 @@ def test_adoption_requires_confirmation_and_replaces_only_checkout(tmp_path, mon
     ]}
     monkeypatch.setattr(set_filter, "load_candidate", lambda *_: (candidate, "experiment/v2"))
     runner = CliRunner()
-    args = ["set", "filter", "--env=test"]
+    args = ["set", "filter", "--env=test", "--output", str(target)]
     obj = SimpleNamespace(project_path=tmp_path)
     declined = runner.invoke(cli, args, obj=obj, input="\n")
     assert declined.exit_code != 0
@@ -35,19 +35,17 @@ def test_invalid_latest_map_never_replaces_adopted_map(tmp_path, monkeypatch):
     (tmp_path / ".git").mkdir()
     target.write_text("original")
     monkeypatch.setattr(set_filter, "load_candidate", lambda *_: ({"selected_features": []}, "bad"))
-    result = CliRunner().invoke(cli, ["set", "filter", "--env=test"],
+    result = CliRunner().invoke(cli, ["set", "filter", "--env=test", "--output", str(target)],
                                 obj=SimpleNamespace(project_path=tmp_path), input="y\n")
     assert result.exit_code != 0
     assert "Overwrite" not in result.output
     assert target.read_text() == "original"
 
 
-def test_installed_image_is_not_mistaken_for_source_checkout(tmp_path):
+def test_missing_destination_directory_is_rejected(tmp_path):
     target = tmp_path / "src/fatigued_face_space/common/selected_features_map.yaml"
-    target.parent.mkdir(parents=True)
-    target.write_text("original")
-    result = CliRunner().invoke(cli, ["set", "filter", "--env=test"],
+    result = CliRunner().invoke(cli, ["set", "filter", "--env=test", "--output", str(target)],
                                 obj=SimpleNamespace(project_path=tmp_path), input="y\n")
     assert result.exit_code != 0
-    assert "source checkout" in result.output
-    assert target.read_text() == "original"
+    assert "Destination directory does not exist" in result.output
+    assert not target.exists()
